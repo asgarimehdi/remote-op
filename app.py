@@ -298,7 +298,7 @@ jobs:
           sudo dpkg -i /tmp/debsuryorg-archive-keyring.deb
           sudo sh -c 'echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ $(lsb_release -sc) main" > /etc/apt/sources.list.d/php.list'
           php_ok=0
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4 5; do
             if sudo apt-get update && sudo apt-get install -y \
               php8.5 php8.5-cli php8.5-common php8.5-fpm \
               php8.5-mbstring php8.5-xml php8.5-pgsql php8.5-curl php8.5-zip php8.5-bcmath php8.5-intl php8.5-gd \
@@ -307,11 +307,12 @@ jobs:
               php_ok=1
               break
             fi
-            echo "⚠️ PHP install attempt $attempt failed — retrying in 20s"
-            sleep 20
+            echo "⚠️ PHP install attempt $attempt failed — clearing apt lists, retrying in 60s"
+            sudo rm -rf /var/lib/apt/lists/*
+            sleep 60
           done
           if [ "$php_ok" != 1 ]; then
-            echo '❌ PHP install failed after 3 attempts (packages.sury.org unreachable)'
+            echo '❌ PHP install failed after 5 attempts (packages.sury.org unreachable)'
             exit 1
           fi
           php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
